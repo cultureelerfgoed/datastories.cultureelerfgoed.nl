@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Schilderijlijst met vergrootglas">
+  <rect width="512" height="512" fill="#fff"/>
+  <rect x="66" y="96" width="300" height="250" fill="#ffb612"/>
+  <rect x="96" y="126" width="240" height="190" fill="#fff"/>
+  <path d="M96 316 L170 226 L222 282 L262 244 L336 316 Z" fill="#01689b"/>
+  <circle cx="284" cy="176" r="22" fill="#ffb612"/>
+  <circle cx="350" cy="336" r="76" fill="#fff" stroke="#154273" stroke-width="22"/>
+  <path d="M404 392 L462 450" stroke="#154273" stroke-width="30" stroke-linecap="round"/>
+</svg>
