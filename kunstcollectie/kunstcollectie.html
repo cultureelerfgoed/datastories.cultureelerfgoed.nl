@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="nl-NL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Zoeken in de kunstcollectie van de RCE</title>
+  <meta name="description" content="Zoek op maker, titel, jaar en onderwerp in de kunstcollectie van de Rijksdienst voor het Cultureel Erfgoed. Afbeeldingen uit het DAM van de RCE, gegevens uit de Linked Data Voorziening.">
+  <meta name="author" content="Rijksdienst voor het Cultureel Erfgoed">
+  <link rel="canonical" href="https://datastories.cultureelerfgoed.nl/kunstcollectie/kunstcollectie.html">
+  <meta property="og:title" content="Zoeken in de kunstcollectie van de RCE">
+  <meta property="og:description" content="Zoek in de kunstcollectie van de Rijksdienst voor het Cultureel Erfgoed, rechtstreeks vanuit de Linked Data Voorziening.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://datastories.cultureelerfgoed.nl/kunstcollectie/kunstcollectie.html">
+  <meta property="og:locale" content="nl_NL">
+  <meta property="og:site_name" content="Rijksdienst voor het Cultureel Erfgoed">
+  <link rel="icon" href="../assets/imgs/favicon_rce.png" sizes="32x32" type="image/png">
+  <meta name="theme-color" content="#ffb612">
+
+  <!-- Zoekadres: de Elasticsearch-service van de Linked Data Voorziening, rechtstreeks vanuit de browser.
+       Werkt alleen zolang de dataset rce/rijkscollectie-rce openbaar is. -->
+  <meta name="zoek-endpoint" content="https://api.linkeddata.cultureelerfgoed.nl/datasets/rce/rijkscollectie-rce/services/rijkscollectie-rce-elastic/_search">
+
+  <!-- Rijksoverheid Sans -->
+  <link rel="stylesheet" href="https://fonts.cdnfonts.com/css/ro-sans">
+  <!-- Huisstijl van de data stories (kop, gele balk, voettekst), daarna de stijl van de zoekpagina -->
+  <link href="../assets/css/main.css" rel="stylesheet" type="text/css">
+  <link href="kunstcollectie.css" rel="stylesheet" type="text/css">
+  <script src="kunstcollectie.js" defer></script>
+</head>
+<body id="top">
+  <a class="skip" href="#query">Direct naar zoeken</a>
+
+  <header class="rce-header-full">
+    <div class="wrapper">
+      <img class="rce-logo" src="../assets/imgs/logo_cultureelerfgoed.svg" alt="Rijksdienst voor het Cultureel Erfgoed">
+    </div>
+  </header>
+
+  <div class="rce-yellow-bar">
+    <div class="breadcrumb-container">
+      <nav aria-label="breadcrumb">
+        <a href="https://datastories.cultureelerfgoed.nl/">Home</a> &rsaquo; Kunstcollectie zoeken
+      </nav>
+    </div>
+  </div>
+  <main>
+  <div class="search-band"><div class="wrap">
+    <h1>Zoeken in de kunstcollectie van de RCE</h1>
+    <p class="intro">Ruim 134.000 kunstwerken en objecten uit de collectie van de Rijksdienst voor het Cultureel Erfgoed. Zoek op titel, objectnaam of beschrijving en filter op maker, periode, objectnaam, materiaal, genre en plaats. Klik in een object op een maker voor alle werken van die maker.</p>
+    <p class="herkomst herkomst-kop"><strong>Afbeeldingen:</strong> beeldarchief (DAM) van de RCE. <strong>Gegevens:</strong> <a href="https://linkeddata.cultureelerfgoed.nl/rce/rijkscollectie-rce/" target="_blank" rel="noopener noreferrer">Linked Data Voorziening van de RCE</a>. De RCE maakt de kunstcollectie hiermee zelf openbaar.</p>
+    <form id="search-form" class="search-panel">
+      <div class="query-input"><label for="query">Jouw zoekvraag</label><input id="query" name="query" type="search" maxlength="500" autocomplete="off" placeholder="Bijvoorbeeld: koeien of molen AND winter" aria-describedby="syntax"></div>
+      <div><label for="field">Zoek in</label><select id="field" name="field"><option>Alles</option><option>Titel</option><option>Objectnaam</option><option>Beschrijving</option></select></div>
+      <div class="actions"><button type="submit" class="primary">Zoek</button><button type="button" id="reset" title="Wis zoekvraag, filters en resultaten">Opnieuw beginnen</button></div>
+      <p id="syntax" class="hint">Combineer met AND, OR, NOT (in hoofdletters) en haakjes. Gebruik quotes voor een exacte woordcombinatie, * voor een woorddeel en ~ voor tikfouten.</p>
+      <div class="trefwoord">
+        <label for="trefwoord" id="trefwoord-label">Trefwoord <span class="optional">(onderwerp of objectsoort)</span></label>
+        <div class="combobox">
+          <input id="trefwoord" type="text" role="combobox" autocomplete="off" spellcheck="false" placeholder="Begin te typen, bijvoorbeeld portret, oorlog of vaas"
+            aria-autocomplete="list" aria-expanded="false" aria-controls="trefwoord-lijst" aria-describedby="trefwoord-hint">
+          <ul id="trefwoord-lijst" role="listbox" aria-labelledby="trefwoord-label" hidden></ul>
+        </div>
+        <p id="trefwoord-hint" class="hint">Kies uit de ruim 1.000 trefwoorden van de collectie, met het aantal werken bij je huidige zoekvraag. Een gekozen trefwoord werkt als filter en combineert met je zoekvraag en de andere filters. Kies je er meer, dan geldt <em>of</em>.</p>
+      </div>
+      <div class="examples"><span>Probeer:</span>
+        <button type="button" data-example="koeien">koeien</button>
+        <button type="button" data-example="molen AND winter">molen AND winter</button>
+        <button type="button" data-example='"stilleven met bloemen"'>"stilleven met bloemen"</button>
+        <button type="button" data-example="" data-filter="objectnaam=schilderij" data-img="1">Schilderijen met afbeelding</button>
+        <button type="button" data-example="portret*" data-filter="genre=https://linkeddata.cultureelerfgoed.nl/rce/rijkscollectie-rce/id/definedterm/628fd943-c60e-3986-ab11-4fbe437ac35a">portret* in oude kunst</button>
+        <button type="button" data-example="vaas" data-filter="materiaal=https://linkeddata.cultureelerfgoed.nl/rce/rijkscollectie-rce/id/product/3ce11a17-56c4-3051-b77c-7addb60631b6">vaas van aardewerk</button>
+        <button type="button" data-example="" data-filter="maker=rkd:https://rkd.nl/artists/31221">Alle werken van Leo Gestel</button>
+        <button type="button" data-example="molen" data-filter="periode=2">molen in 1800–1899</button>
+      </div>
+    </form>
+  </div></div>
+  <div class="wrap">
+    <div id="status" role="status" aria-live="polite">Laden…</div>
+    <div id="error" role="alert" hidden></div>
+    <div id="context" class="context" hidden></div>
+    <div class="workspace" id="workspace">
+      <aside aria-label="Filters"><h2>Filters en facetten</h2><p class="hint">Vink meerdere waarden aan: binnen een filter geldt <em>of</em>, tussen filters <em>en</em>.</p>
+        <label class="facet-option toggle"><input type="checkbox" id="img-only"><span class="facet-name">Alleen met afbeelding</span></label>
+        <div id="facets"></div>
+      </aside>
+      <section id="results-panel" aria-labelledby="results-heading"><div class="results-title"><h2 id="results-heading">Resultaten</h2><span id="page-info"></span></div>
+        <div class="toolbar"><button type="button" id="share">Kopieer link</button></div>
+        <p class="herkomst">Afbeeldingen worden rechtstreeks getoond vanuit het DAM van de RCE; de gegevens komen op het moment van zoeken uit de Linked Data Voorziening. Op de meeste werken en afbeeldingen rust auteursrecht: bekijken mag, overnemen niet zonder toestemming van de rechthebbende.</p>
+        <div id="active-filters"></div>
+        <ol id="results" class="grid"></ol>
+        <nav id="pagination" aria-label="Resultaatpagina’s" hidden><button id="previous" type="button">Vorige</button><span id="page-number"></span><button id="next" type="button">Volgende</button></nav>
+      </section>
+    </div>
+    <details class="technical"><summary>Toon Elasticsearch-query</summary>
+      <h2>JSON</h2><p>De request die naar de Elasticsearch-service is gestuurd (rechtstreeks vanuit de browser, zonder tussenserver). Labels voor materialen, genres, makers en de afbeeldingen worden in een tweede request opgehaald met een <code>ids</code>-query.</p>
+      <pre id="query-json">Er is nog geen zoekactie uitgevoerd.</pre>
+      <h2>Weging in de JSON</h2><p>In <code>query_string.fields</code> staat achter de titel en de objectnaam <code>^3</code>: een treffer daarin telt 3× zo zwaar als een treffer in de beschrijving. Werken met een afbeelding krijgen een kleine extra score (<code>should</code> met <code>exists</code>), zodat ze bij gelijke relevantie eerst komen. Facetten (<code>aggs</code>) en filters (<code>post_filter</code>) gebruiken geen score.</p>
+      <h2>Makers</h2><p>Een werk verwijst naar een persoon (<code>schema:creator</code>), maar dezelfde kunstenaar heeft vaak meerdere persoonsrecords. Heeft een persoon precies één link naar RKDartists (<code>schema:sameAs</code>), dan voegt de pagina die records samen op dat RKD-nummer. Anders op de naam. Personen met meerdere RKD-links (zoals “onbekend”) worden niet op RKD samengevoegd, want die links horen bij verschillende kunstenaars. Het makerfilter zoekt daarom eerst alle persoonsrecords van de gekozen maker op en filtert dan met <code>terms</code> op die IRI’s.</p>
+      <h2>Trefwoord</h2><p>De trefwoorden zijn de termen van <code>schema:additionalType</code>: onderwerpen (portret, politiek, bloemstilleven) en objectsoorten (vaas, stoel, prent) door elkaar, want de data maakt geen onderscheid. Een apart veld met onderwerpstrefwoorden (zoals <code>schema:about</code>) staat niet in de index. De lijst met termen wordt één keer geladen (<code>terms</code>-aggregatie plus de namen via een <code>ids</code>-query) en in de browser gefilterd. Het aantal werken per suggestie komt uit een <code>terms</code>-aggregatie met <code>include</code>, met de huidige zoekvraag en filters.</p>
+      <h2>Periode</h2><p><code>schema:temporal</code> is tekst (<code>1923</code>, <code>1923-02</code>, <code>1975-05-11</code>). De periodes en het van/tot-filter gebruiken daarom <code>range</code> op het <code>.keyword</code>-veld: tekst sorteert hier net als het jaartal, zolang dat vier cijfers heeft. Jaartallen met minder cijfers vallen onder “vóór 1800”. Werken zonder datering vallen weg zodra je op periode filtert.</p>
+    </details>
+  </div>
+  </main>
+
+  <dialog id="detail" aria-labelledby="detail-title">
+    <div class="help-head"><h2 id="detail-title">Object</h2><button type="button" id="detail-close" aria-label="Sluit">×</button></div>
+    <div id="detail-body"></div>
+  </dialog>
+
+  <section class="herkomst-blok"><div class="wrap">
+    <h2>Herkomst van afbeeldingen en gegevens</h2>
+    <p><strong>Afbeeldingen.</strong> De afbeeldingen staan in het beeldarchief (DAM) van de Rijksdienst voor het Cultureel Erfgoed en worden daar rechtstreeks vandaan getoond. Deze pagina bewaart er geen kopie van. De RCE maakt de afbeeldingen hiermee zelf openbaar.</p>
+    <p><strong>Gegevens.</strong> Titel, maker, datering en trefwoorden komen uit de collectieregistratie van de RCE en staan in de dataset <a href="https://linkeddata.cultureelerfgoed.nl/rce/rijkscollectie-rce/" target="_blank" rel="noopener noreferrer"><code>rijkscollectie-rce</code></a> in de Linked Data Voorziening van de RCE. De pagina bevraagt die dataset op het moment dat je zoekt (Elasticsearch-service <code>rijkscollectie-rce-elastic</code>).</p>
+    <p><strong>Auteursrecht.</strong> Op de meeste werken en afbeeldingen rust auteursrecht. Bekijken mag; overnemen, downloaden of op een andere website plaatsen niet zonder toestemming van de rechthebbende. Bij elk werk staat de rechtenvermelding uit de registratie.</p>
+  </div></section>
+
+  <footer class="footer-rce-full">
+    <div class="footer-inner">
+      © Rijksdienst voor het Cultureel Erfgoed ·
+      <nav aria-label="Footer">
+        <a href="mailto:info@cultureelerfgoed.nl" class="footer-link">info@cultureelerfgoed.nl</a> ·
+        <a href="https://www.cultureelerfgoed.nl/contact" class="footer-link">Contact</a> ·
+        <a href="https://www.cultureelerfgoed.nl/copyright" class="footer-link">Copyright</a> ·
+        <a href="https://www.cultureelerfgoed.nl/toegankelijkheid" class="footer-link">Toegankelijkheid</a>
+      </nav>
+    </div>
+  </footer>
+</body>
+</html>
